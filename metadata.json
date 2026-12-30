@@ -1,0 +1,8 @@
+{
+  "name": "Remix STAR Party",
+  "description": "Live voice chat party rooms, team PK battles, stunning gift effects, leaderboards, and the Greedy Star mini-game.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

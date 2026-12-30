@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">STAR Party</string>
+    <string name="tab_popular">Popular</string>
+    <string name="tab_me">Me</string>
+    <string name="nav_rooms">Rooms</string>
+    <string name="nav_games">Games</string>
+    <string name="nav_messages">Inbox</string>
+    <string name="nav_profile">Me</string>
+    <string name="mic_invite">Invite to the microphone</string>
+    <string name="mic_lock">Mic Locked</string>
+    <string name="mic_unlock">Unlock Microphone</string>
+    <string name="mic_take">Get on the microphone by yourself</string>
+    <string name="mic_leave">Leave microphone</string>
+    <string name="mic_cancel">Cancel</string>
+    <string name="greedy_title">Greedy Star</string>
+    <string name="leaderboard_title">Leaderboard Glory</string>
+    <string name="leaderboard_subtitle">Your star honor</string>
+    <string name="svip_title">Royal Privileges</string>
+    <string name="svip_subtitle">Enjoy noble status &amp; badges</string>
+    <string name="events_title">Non-Stop Room Events</string>
+    <string name="events_subtitle">Join activities &amp; enjoy fun</string>
+    <string name="auth_or">OR</string>
+    <string name="auth_phone_button">Sign in with Mobile Number</string>
+    <string name="auth_phone_title">Mobile Number Sign-In</string>
+    <string name="auth_phone_subtitle">Enter your mobile number to receive a 6-digit SMS OTP.</string>
+    <string name="auth_phone_code_label">Code</string>
+    <string name="auth_phone_number_label">Mobile Number</string>
+    <string name="auth_send_otp">Send OTP</string>
+    <string name="auth_otp_subtitle">Enter the 6-digit code sent to %1$s</string>
+    <string name="auth_otp_label">6-digit OTP Code</string>
+    <string name="auth_verify_otp">Verify &amp; Sign In</string>
+    <string name="auth_resend_otp">Resend OTP</string>
+    <string name="auth_resend_wait">Resend OTP in %1$ds</string>
+    <string name="auth_change_number">Change Number</string>
+</resources>

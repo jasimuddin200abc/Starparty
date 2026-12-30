@@ -1,0 +1,185 @@
+{
+  "entities": {
+    "UserDoc": {
+      "title": "UserDoc",
+      "description": "Authenticated STAR Party player profile scoped strictly to its owner.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name shown on profile and boards."
+        },
+        "countryCode": {
+          "type": "string",
+          "description": "ISO 3166-1 alpha-2 country code (e.g. BD, US, IN)."
+        },
+        "countryName": {
+          "type": "string",
+          "description": "Readable country name."
+        },
+        "level": {
+          "type": "integer",
+          "description": "Player level."
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Virtual play coin balance."
+        },
+        "equippedFrame": {
+          "type": "string",
+          "description": "Equipped FrameStyle enum name."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on edits."
+        }
+      },
+      "required": ["userId", "displayName", "countryCode", "countryName", "level", "coins", "equippedFrame", "createdAt", "updatedAt"]
+    },
+    "BoardDoc": {
+      "title": "BoardDoc",
+      "description": "Live voice board created by an authenticated user with global country metadata.",
+      "type": "object",
+      "properties": {
+        "hostUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the board creator."
+        },
+        "hostName": {
+          "type": "string",
+          "description": "Display name of the host."
+        },
+        "hostInitials": {
+          "type": "string",
+          "description": "Short initials for avatar display."
+        },
+        "hostLevel": {
+          "type": "integer",
+          "description": "Host level."
+        },
+        "hostColorHex": {
+          "type": "string",
+          "description": "Hex color for host avatar badge."
+        },
+        "roomCode": {
+          "type": "string",
+          "description": "Short shareable board code."
+        },
+        "title": {
+          "type": "string",
+          "description": "Board title."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Party", "PK", "CP", "Music", "Chill", "Official"],
+          "description": "Board category."
+        },
+        "countryCode": {
+          "type": "string",
+          "description": "ISO 3166-1 alpha-2 country code of the board location."
+        },
+        "countryName": {
+          "type": "string",
+          "description": "Display name of the country."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the board is currently open/live."
+        },
+        "pkActive": {
+          "type": "boolean",
+          "description": "Whether PK battle mode is active."
+        },
+        "viewerCount": {
+          "type": "integer",
+          "description": "Number of live viewers in the board."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when board was opened."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": ["hostUid", "hostName", "hostInitials", "hostLevel", "hostColorHex", "roomCode", "title", "category", "countryCode", "countryName", "active", "pkActive", "viewerCount", "createdAt", "updatedAt"]
+    },
+    "BoardMessageDoc": {
+      "title": "BoardMessageDoc",
+      "description": "Live chat message inside a user-opened voice board.",
+      "type": "object",
+      "properties": {
+        "boardId": {
+          "type": "string",
+          "description": "Parent board document ID."
+        },
+        "boardActive": {
+          "type": "boolean",
+          "description": "Denormalized active flag matching board for list rules."
+        },
+        "senderUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the message sender."
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Display name of sender."
+        },
+        "senderInitials": {
+          "type": "string",
+          "description": "Short initials of sender."
+        },
+        "senderLevel": {
+          "type": "integer",
+          "description": "Level of sender."
+        },
+        "countryCode": {
+          "type": "string",
+          "description": "ISO country code of sender."
+        },
+        "text": {
+          "type": "string",
+          "description": "Chat message text."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["CHAT", "SYSTEM", "GIFT_WIN"],
+          "description": "Message display type."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of message creation."
+        }
+      },
+      "required": ["boardId", "boardActive", "senderUid", "senderName", "senderInitials", "senderLevel", "countryCode", "text", "kind", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserDoc" },
+      "description": "Private user profile owned strictly by the signed-in user."
+    },
+    "/boards/{boardId}": {
+      "schema": { "$ref": "#/entities/BoardDoc" },
+      "description": "Real user-opened live voice boards visible to signed-in users worldwide."
+    },
+    "/boards/{boardId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/BoardMessageDoc" },
+      "description": "Real-time messages inside a live voice board."
+    }
+  }
+}

@@ -1,0 +1,199 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidCountryCode(code) {
+      return code is string && code.size() == 2 && code.matches('^[A-Z]{2}$');
+    }
+
+    function isValidUser(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+        isValidCountryCode(data.countryCode) &&
+        data.countryName is string && data.countryName.size() >= 2 && data.countryName.size() <= 60 &&
+        data.level is int && data.level >= 1 && data.level <= 500 &&
+        data.coins is int && data.coins >= 0 && data.coins <= 100000000000 &&
+        (!('numericId' in data) || (data.numericId is int && data.numericId >= 1000 && data.numericId <= 9999999999)) &&
+        (!('announcement' in data) || (data.announcement is string && data.announcement.size() <= 200)) &&
+        (!('avatarUri' in data) || (data.avatarUri is string && data.avatarUri.size() <= 500)) &&
+        (!('bgImageUri' in data) || (data.bgImageUri is string && data.bgImageUri.size() <= 500)) &&
+        (!('diamonds' in data) || (data.diamonds is int && data.diamonds >= 0 && data.diamonds <= 100000000000)) &&
+        (!('pendingWeeklyCents' in data) || (data.pendingWeeklyCents is int && data.pendingWeeklyCents >= 0 && data.pendingWeeklyCents <= 100000000000)) &&
+        (!('salaryAccountCents' in data) || (data.salaryAccountCents is int && data.salaryAccountCents >= 0 && data.salaryAccountCents <= 100000000000)) &&
+        (!('lastSalarySettlementMs' in data) || (data.lastSalarySettlementMs is int && data.lastSalarySettlementMs >= 0)) &&
+        (!('totalGiftCoinsSent' in data) || (data.totalGiftCoinsSent is int && data.totalGiftCoinsSent >= 0 && data.totalGiftCoinsSent <= 100000000000)) &&
+        data.equippedFrame is string && data.equippedFrame.size() >= 1 && data.equippedFrame.size() <= 40 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBoard(data) {
+      return data.hostUid is string && data.hostUid.size() >= 1 && data.hostUid.size() <= 128 &&
+        data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 40 &&
+        data.hostInitials is string && data.hostInitials.size() >= 1 && data.hostInitials.size() <= 4 &&
+        data.hostLevel is int && data.hostLevel >= 1 && data.hostLevel <= 500 &&
+        data.hostColorHex is string && data.hostColorHex.size() >= 6 && data.hostColorHex.size() <= 10 &&
+        data.roomCode is string && data.roomCode.size() >= 4 && data.roomCode.size() <= 16 &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 60 &&
+        data.category in ['Party', 'PK', 'CP', 'Music', 'Chill', 'Official'] &&
+        isValidCountryCode(data.countryCode) &&
+        data.countryName is string && data.countryName.size() >= 2 && data.countryName.size() <= 60 &&
+        data.active is bool &&
+        data.pkActive is bool &&
+        data.viewerCount is int && data.viewerCount >= 0 && data.viewerCount <= 100000 &&
+        (!('announcement' in data) || (data.announcement is string && data.announcement.size() <= 240)) &&
+        (!('coverImageUri' in data) || (data.coverImageUri is string && data.coverImageUri.size() <= 500)) &&
+        (!('isLocked' in data) || data.isLocked is bool) &&
+        (!('lockPin' in data) || (data.lockPin is string && data.lockPin.size() <= 12)) &&
+        (!('allMicMuted' in data) || data.allMicMuted is bool) &&
+        (!('adminUids' in data) || (data.adminUids is list && data.adminUids.size() <= 50)) &&
+        (!('kickedUids' in data) || (data.kickedUids is list && data.kickedUids.size() <= 200)) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBoardMessage(data) {
+      return data.boardId is string && isValidId(data.boardId) &&
+        data.boardActive is bool &&
+        data.senderUid is string && data.senderUid.size() >= 1 && data.senderUid.size() <= 128 &&
+        data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 40 &&
+        data.senderInitials is string && data.senderInitials.size() >= 1 && data.senderInitials.size() <= 4 &&
+        data.senderLevel is int && data.senderLevel >= 1 && data.senderLevel <= 500 &&
+        isValidCountryCode(data.countryCode) &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 300 &&
+        data.kind in ['CHAT', 'SYSTEM', 'GIFT_WIN'] &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /app_meta/{metaId} {
+      allow get: if isSignedIn() && metaId == 'user_counter';
+      allow create: if isSignedIn() && metaId == 'user_counter' &&
+        incoming().keys().hasOnly(['nextId', 'updatedAt']) &&
+        incoming().nextId is int && incoming().nextId == 1001 &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow update: if isSignedIn() && metaId == 'user_counter' &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['nextId', 'updatedAt']) &&
+        incoming().nextId is int && incoming().nextId == existing().nextId + 1 &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll(['userId', 'displayName', 'countryCode', 'countryName', 'level', 'coins', 'equippedFrame', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'numericId', 'displayName', 'announcement', 'avatarUri', 'bgImageUri', 'countryCode', 'countryName', 'level', 'coins', 'diamonds', 'pendingWeeklyCents', 'salaryAccountCents', 'lastSalarySettlementMs', 'totalGiftCoinsSent', 'equippedFrame', 'createdAt', 'updatedAt']) &&
+        isValidUser(incoming());
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidUser(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['numericId', 'displayName', 'announcement', 'avatarUri', 'bgImageUri', 'countryCode', 'countryName', 'level', 'coins', 'diamonds', 'pendingWeeklyCents', 'salaryAccountCents', 'lastSalarySettlementMs', 'totalGiftCoinsSent', 'equippedFrame', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    match /boards/{boardId} {
+      allow get: if isSignedIn() && isValidId(boardId) && (existing().active == true || existing().hostUid == request.auth.uid);
+      allow list: if isSignedIn() && existing().active == true;
+
+      allow create: if isSignedIn() &&
+        isValidId(boardId) &&
+        incoming().hostUid == request.auth.uid &&
+        incoming().active == true &&
+        incoming().keys().hasAll(['hostUid', 'hostName', 'hostInitials', 'hostLevel', 'hostColorHex', 'roomCode', 'title', 'category', 'countryCode', 'countryName', 'active', 'pkActive', 'viewerCount', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['hostUid', 'hostName', 'hostInitials', 'hostLevel', 'hostColorHex', 'roomCode', 'title', 'category', 'countryCode', 'countryName', 'active', 'pkActive', 'viewerCount', 'announcement', 'coverImageUri', 'isLocked', 'lockPin', 'allMicMuted', 'adminUids', 'kickedUids', 'createdAt', 'updatedAt']) &&
+        isValidBoard(incoming());
+
+      allow update: if isSignedIn() &&
+        isValidId(boardId) &&
+        isValidBoard(incoming()) &&
+        incoming().hostUid == existing().hostUid &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          (existing().hostUid == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['hostName', 'hostLevel', 'title', 'category', 'countryCode', 'countryName', 'active', 'pkActive', 'viewerCount', 'announcement', 'coverImageUri', 'isLocked', 'lockPin', 'allMicMuted', 'adminUids', 'kickedUids', 'updatedAt'])) ||
+          (existing().active == true &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['viewerCount', 'updatedAt']))
+        );
+
+      allow delete: if isSignedIn() && isValidId(boardId) && existing().hostUid == request.auth.uid;
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn() && isValidId(boardId) && isValidId(messageId) && existing().boardActive == true;
+        allow list: if isSignedIn() && existing().boardActive == true;
+
+        allow create: if isSignedIn() &&
+          isValidId(boardId) &&
+          isValidId(messageId) &&
+          incoming().boardId == boardId &&
+          incoming().boardActive == true &&
+          incoming().senderUid == request.auth.uid &&
+          incoming().keys().hasAll(['boardId', 'boardActive', 'senderUid', 'senderName', 'senderInitials', 'senderLevel', 'countryCode', 'text', 'kind', 'createdAt']) &&
+          incoming().keys().hasOnly(['boardId', 'boardActive', 'senderUid', 'senderName', 'senderInitials', 'senderLevel', 'countryCode', 'text', 'kind', 'createdAt']) &&
+          isValidBoardMessage(incoming()) &&
+          exists(/databases/$(database)/documents/boards/$(boardId));
+
+        allow delete: if isSignedIn() && isValidId(boardId) && isValidId(messageId) && existing().senderUid == request.auth.uid;
+      }
+    }
+
+    match /rocketLaunches/{launchId} {
+      allow get, list: if isSignedIn();
+
+      allow create: if isSignedIn() &&
+        isValidId(launchId) &&
+        incoming().launcherUid == request.auth.uid &&
+        incoming().keys().hasAll(['boardId', 'boardTitle', 'hostName', 'launcherUid', 'launcherName', 'rocketLevel', 'targetCoins', 'xpReward', 'catcherUids', 'catcherNames', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['boardId', 'boardTitle', 'hostName', 'launcherUid', 'launcherName', 'rocketLevel', 'targetCoins', 'xpReward', 'catcherUids', 'catcherNames', 'createdAt', 'updatedAt']) &&
+        isValidId(incoming().boardId) &&
+        incoming().boardTitle is string && incoming().boardTitle.size() >= 1 && incoming().boardTitle.size() <= 60 &&
+        incoming().hostName is string && incoming().hostName.size() >= 1 && incoming().hostName.size() <= 40 &&
+        incoming().launcherName is string && incoming().launcherName.size() >= 1 && incoming().launcherName.size() <= 40 &&
+        incoming().rocketLevel is int && incoming().rocketLevel >= 1 && incoming().rocketLevel <= 5 &&
+        incoming().targetCoins is int && incoming().targetCoins >= 2000000 && incoming().targetCoins <= 10000000 &&
+        incoming().xpReward is int && incoming().xpReward >= 4000000 && incoming().xpReward <= 64000000 &&
+        incoming().catcherUids is list && incoming().catcherUids.size() == 0 &&
+        incoming().catcherNames is list && incoming().catcherNames.size() == 0 &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+      allow update: if isSignedIn() &&
+        isValidId(launchId) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['catcherUids', 'catcherNames', 'updatedAt']) &&
+        existing().catcherUids.size() < 3 &&
+        incoming().catcherUids.size() == existing().catcherUids.size() + 1 &&
+        incoming().catcherNames.size() == existing().catcherNames.size() + 1 &&
+        incoming().catcherUids.hasAll(existing().catcherUids) &&
+        !(request.auth.uid in existing().catcherUids) &&
+        request.auth.uid in incoming().catcherUids &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+    }
+  }
+}
